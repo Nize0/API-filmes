@@ -27,7 +27,7 @@ next: NextFunction
 ) {
 
 if (err instanceof ValidationError) {
-res.status(err.statusCode).json(
+res.status(400).json(err.statusCode).json(
 { sucesso: false, erro: err.message, erros: err.erros });
 
 return;

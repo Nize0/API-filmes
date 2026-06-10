@@ -57,11 +57,12 @@ export async function atualizar(id: number, dados: AtualizarFilmeBody): Promise<
 }
 
 // ⚠️ Retorna null se não encontrar — deveria lançar throw!
-export async function remover(id: number): Promise<Filme | null> {
+export async function remover(id: number): Promise<Filme> {
   const filmes = await carregar();
   const i = filmes.findIndex(f => f.id === id);
   if (i === -1) return null;
   const removido = filmes.splice(i, 1)[0];
   await salvar(filmes);
+  if()
   return removido;
 }
