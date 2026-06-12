@@ -30,6 +30,39 @@ export async function buscarPorId(id: number): Promise<Filme>{
 
 // ⚠️ NÃO valida os dados — deveria lançar ValidationError!
 export async function criar(dados: CriarFilmeBody): Promise<Filme> {
+  const erros: string[] = []
+//Diretório obrigatório
+  if (!dados.titulo?.trim()){
+    erros.push("Título é obrigatório.");
+  }
+//Ano de Lançamento
+  if (
+    dados.anoLancamento < 1895 ||
+    dados.anoLancamento > 2026 
+  ){
+    erros.push("Ano de lançamento de estar entre 1895 e 2026.")
+  }
+//nota carater
+  if (dados.nota < 0 || dados.nota > 10){
+    erros.push("Nota de estar entre 0 e 10.");
+  }
+//Classificação
+  const classificacoesValidas = [
+    "Livre",
+    "10",
+    "12",
+    "14",
+    "16",
+    "18"
+  ];
+
+  if(!classificacoesValidas.includes(dados.classificacao)){
+    erros.push("Classificação inválidas");
+  }
+
+  if(erros.length > 0){
+    throw new ValidationError(erros);
+  }
   const filmes = await carregar();
   const novo: Filme = {
     id: (filmes.at(-1)?.id ?? 0) + 1,
