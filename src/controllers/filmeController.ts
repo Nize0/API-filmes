@@ -1,6 +1,3 @@
-// ⚠️ ATENÇÃO: Este Controller NÃO tem try/catch nem next(erro)!
-// 🎯 TAREFA: Adicionar try/catch + next(erro) em TODAS as funções
-// 🎯 TAREFA: Remover os if (!filme) — o Model vai lançar throw!
 
 import { Request, Response, NextFunction } from "express";
 import * as FilmeModel from "../models/filmeModel";
@@ -79,7 +76,6 @@ export async function atualizar(req: Request<FilmeParams>, res: Response) {
   const id = Number(req.params.id);
   const atualizado = await FilmeModel.atualizar(id, req.body as AtualizarFilmeBody);
 
-  // ⚠️ Mesma verificação REPETIDA!
   if (!atualizado) {
     res.status(404).json({ sucesso: false, erro: "Filme não encontrado" } as ApiResponse<null>);
     return;
@@ -91,7 +87,6 @@ export async function remover(req: Request<FilmeParams>, res: Response) {
   const id = Number(req.params.id);
   const removido = await FilmeModel.remover(id);
 
-  // ⚠️ Mesma verificação REPETIDA mais uma vez!
   if (!removido) {
     res.status(404).json({ sucesso: false, erro: "Filme não encontrado" } as ApiResponse<null>);
     return;

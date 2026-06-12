@@ -1,4 +1,3 @@
-// Interfaces PRONTAS — não precisa alterar
 export interface Filme {
   id: number;
   titulo: string;

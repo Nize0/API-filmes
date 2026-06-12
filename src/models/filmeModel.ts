@@ -79,7 +79,6 @@ export async function criar(dados: CriarFilmeBody): Promise<Filme> {
   return novo;
 }
 
-// ⚠️ Retorna null se não encontrar — deveria lançar throw!
 export async function atualizar(id: number, dados: AtualizarFilmeBody): Promise<Filme | null> {
   const filmes = await carregar();
   const i = filmes.findIndex(f => f.id === id);
@@ -89,7 +88,6 @@ export async function atualizar(id: number, dados: AtualizarFilmeBody): Promise<
   return filmes[i];
 }
 
-// ⚠️ Retorna null se não encontrar — deveria lançar throw!
 export async function remover(id: number): Promise<Filme | null>  {
   const filmes = await carregar();
   const i = filmes.findIndex(f => f.id === id);

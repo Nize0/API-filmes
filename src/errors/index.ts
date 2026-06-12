@@ -17,7 +17,6 @@ export class NotFoundError extends AppError {
 
 }
 
-// 400 — Dados inválidos (com lista de erros)
 
 export class ValidationError extends AppError {
     constructor(public erros: string[]) {
