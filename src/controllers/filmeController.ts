@@ -30,16 +30,27 @@ export async function listar(
   }
 }
 
-export async function buscarPorId(req: Request<FilmeParams>, res: Response) {
+export async function buscarPorId(
+  req: Request<FilmeParams>, 
+  res: Response, 
+  next: NextFunction) {
+
   const id = Number(req.params.id);
   const filme = await FilmeModel.buscarPorId(id);
 
-  // ⚠️ Isso se REPETE em toda função — com erros customizados, some!
-  if (!filme) {
-    res.status(404).json({ sucesso: false, erro: "Filme não encontrado" } as ApiResponse<null>);
-    return;
-  }
-  res.json({ sucesso: true, dados: filme } as ApiResponse<Filme>);
+  try{
+    let filmes = await FilmeModel.buscarPorId
+    if (!filme) {
+      res.status(404).json({ sucesso: false, erro: "Filme não encontrado" } as ApiResponse<null>);
+      return;
+    }
+
+    // ⚠️ Isso se REPETE em toda função — com erros customizados, some!
+    res.json({ sucesso: true, dados: filme } as ApiResponse<Filme>);
+  
+  } catch(error){
+    next(error);
+  } 
 }
 
 export async function criar(req: Request, res: Response) {
