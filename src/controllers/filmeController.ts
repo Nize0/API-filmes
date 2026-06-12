@@ -2,14 +2,32 @@
 // 🎯 TAREFA: Adicionar try/catch + next(erro) em TODAS as funções
 // 🎯 TAREFA: Remover os if (!filme) — o Model vai lançar throw!
 
-import { Request, Response } from "express";
+import { Request, Response, NextFunction } from "express";
 import * as FilmeModel from "../models/filmeModel";
 import { ApiResponse, Filme, FilmeParams, FiltroQuery, CriarFilmeBody, AtualizarFilmeBody } from "../interfaces";
 
-export async function listar(req: Request<{},{},{},FiltroQuery>, res: Response) {
-  let filmes = await FilmeModel.listarTodos();
-  if (req.query.classificacao) filmes = filmes.filter(f => f.classificacao === req.query.classificacao);
-  res.json({ sucesso: true, dados: filmes } as ApiResponse<Filme[]>);
+export async function listar(
+  req: Request<{}, {}, {}, FiltroQuery>,
+  res: Response,
+  next: NextFunction
+) {
+  try {
+    let filmes = await FilmeModel.listarTodos();
+
+    if (req.query.classificacao) {
+      filmes = filmes.filter(
+        f => f.classificacao === req.query.classificacao
+      );
+    }
+
+    res.json({
+      sucesso: true,
+      dados: filmes,
+    } as ApiResponse<Filme[]>);
+
+  } catch (error) {
+    next(error);
+  }
 }
 
 export async function buscarPorId(req: Request<FilmeParams>, res: Response) {
