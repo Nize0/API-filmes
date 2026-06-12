@@ -31,47 +31,48 @@ export async function listar(
 }
 
 export async function buscarPorId(
-  req: Request<FilmeParams>, 
-  res: Response, 
-  next: NextFunction) {
+  req: Request<FilmeParams>,
+  res: Response,
+  next: NextFunction
+) {
+  try {
+    const id = Number(req.params.id);
+    const filme = await FilmeModel.buscarPorId(id);
 
-  const id = Number(req.params.id);
-  const filme = await FilmeModel.buscarPorId(id);
-
-  try{
-    let filmes = await FilmeModel.buscarPorId
     if (!filme) {
-      res.status(404).json({ sucesso: false, erro: "Filme não encontrado" } as ApiResponse<null>);
+      res.status(404).json({
+        sucesso: false,
+        erro: "Filme não encontrado",
+      } as ApiResponse<null>);
       return;
     }
 
-    // ⚠️ Isso se REPETE em toda função — com erros customizados, some!
-    res.json({ sucesso: true, dados: filme } as ApiResponse<Filme>);
-  
-  } catch(error){
+    res.json({
+      sucesso: true,
+      dados: filme,
+    } as ApiResponse<Filme>);
+  } catch (error) {
     next(error);
-  } 
+  }
 }
 
-export async function criar(req: Request, res: Response) {
-  const dados = req.body as CriarFilmeBody;
+export async function criar(
+  req: Request,
+  res: Response,
+  next: NextFunction
+) {
+  try {
+    const dados = req.body as CriarFilmeBody;
 
-  // ⚠️ Validação MANUAL e REPETITIVA — com ValidationError fica no Model!
-  const erros: string[] = [];
-  if (!dados.titulo || dados.titulo.trim() === "") erros.push("título é obrigatório");
-  if (!dados.diretor || dados.diretor.trim() === "") erros.push("diretor é obrigatório");
-  if (typeof dados.anoLancamento !== "number" || dados.anoLancamento < 1895 || dados.anoLancamento > 2026)
-    erros.push("ano deve ser entre 1895 e 2026");
-  if (typeof dados.nota !== "number" || dados.nota < 0 || dados.nota > 10)
-    erros.push("nota deve ser entre 0 e 10");
+    const novo = await FilmeModel.criar(dados);
 
-  if (erros.length > 0) {
-    res.status(400).json({ sucesso: false, erros } as ApiResponse<null>);
-    return;
+    res.status(201).json({
+      sucesso: true,
+      dados: novo,
+    } as ApiResponse<Filme>);
+  } catch (error) {
+    next(error);
   }
-
-  const novo = await FilmeModel.criar(dados);
-  res.status(201).json({ sucesso: true, dados: novo } as ApiResponse<Filme>);
 }
 
 export async function atualizar(req: Request<FilmeParams>, res: Response) {
