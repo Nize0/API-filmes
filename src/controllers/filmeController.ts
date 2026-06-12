@@ -75,26 +75,24 @@ export async function criar(
   }
 }
 
-export async function atualizar(req: Request<FilmeParams>, res: Response) {
-  const id = Number(req.params.id);
-  const atualizado = await FilmeModel.atualizar(id, req.body as AtualizarFilmeBody);
+export async function atualizar(
+  req: Request<FilmeParams>,
+  res: Response,
+  next: NextFunction
+) {
+  try {
+    const id = Number(req.params.id);
 
-  // ⚠️ Mesma verificação REPETIDA!
-  if (!atualizado) {
-    res.status(404).json({ sucesso: false, erro: "Filme não encontrado" } as ApiResponse<null>);
-    return;
+    const atualizado = await FilmeModel.atualizar(
+      id,
+      req.body as AtualizarFilmeBody
+    );
+
+    res.json({
+      sucesso: true,
+      dados: atualizado,
+    } as ApiResponse<Filme>);
+  } catch (error) {
+    next(error);
   }
-  res.json({ sucesso: true, dados: atualizado } as ApiResponse<Filme>);
-}
-
-export async function remover(req: Request<FilmeParams>, res: Response) {
-  const id = Number(req.params.id);
-  const removido = await FilmeModel.remover(id);
-
-  // ⚠️ Mesma verificação REPETIDA mais uma vez!
-  if (!removido) {
-    res.status(404).json({ sucesso: false, erro: "Filme não encontrado" } as ApiResponse<null>);
-    return;
-  }
-  res.json({ sucesso: true, dados: removido } as ApiResponse<Filme>);
 }
